@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Granny Horror Escape</title>
+<style>
+body {
+  margin: 0;
+  background: #080808;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+h1 { color: red; }
+canvas {
+  background: #252525;
+  border: 3px solid #900;
+  max-width: 95vw;
+}
+button {
+  padding: 12px 20px;
+  margin: 5px;
+  background: #700;
+  color: white;
+  border: none;
+  font-size: 17px;
+}
+</style>
+</head>
+<body>
+
+<h1>GRANNY: HORROR ESCAPE</h1>
+<p>Find the key and escape the house!</p>
+
+<canvas id="game" width="600" height="400"></canvas>
+
+<p id="message">Find the key! Granny is coming...</p>
+
+<button onclick="move(0,-1)">⬆️</button><br>
+<button onclick="move(-1,0)">⬅️</button>
+<button onclick="move(1,0)">➡️</button><br>
+<button onclick="move(0,1)">⬇️</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {x:50,y:50};
+let granny = {x:500,y:300};
+let key = {x:300,y:200,found:false};
+let gameOver = false;
+
+function draw() {
+  ctx.fillStyle = "#252525";
+  ctx.fillRect(0,0,600,400);
+
+  // House walls
+  ctx.strokeStyle = "#888";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(10,10,580,380);
+
+  // Exit
+  ctx.fillStyle = "green";
+  ctx.fillRect(540,320,40,60);
+
+  // Key
+  if(!key.found) {
+    ctx.fillStyle = "yellow";
+    ctx.font = "25px Arial";
+    ctx.fillText("🔑",key.x,key.y);
+  }
+
+  // Player
+  ctx.font = "30px Arial";
+  ctx.fillText("🧍",player.x,player.y);
+
+  // Granny
+  ctx.fillText("👵",granny.x,granny.y);
+}
+
+function move(dx,dy) {
+  if(gameOver) return;
+
+  player.x += dx*20;
+  player.y += dy*20;
+
+  player.x = Math.max(20,Math.min(550,player.x));
+  player.y = Math.max(30,Math.min(350,player.y));
+
+  if(!key.found &&
+     Math.abs(player.x-key.x)<25 &&
+     Math.abs(player.y-key.y)<25) {
+    key.found = true;
+    document.getElementById("message").innerText =
+      "You found the key! Escape!";
+  }
+
+  if(key.found && player.x>530 && player.y>300) {
+    gameOver = true;
+    document.getElementById("message").innerText =
+      "🎉 YOU ESCAPED GRANNY!";
+  }
+
+  draw();
+}
+
+function chase() {
+  if(gameOver) return;
+
+  if(granny.x<player.x) granny.x+=3;
+  if(granny.x>player.x) granny.x-=3;
+  if(granny.y<player.y) granny.y+=3;
+  if(granny.y>player.y) granny.y-=3;
+
+  if(Math.abs(granny.x-player.x)<20 &&
+     Math.abs(granny.y-player.y)<20) {
+    gameOver = true;
+    document.getElementById("message").innerText =
+      "💀 GRANNY CAUGHT YOU! GAME OVER!";
+  }
+
+  draw();
+}
+
+setInterval(chase,150);
+draw();
+</script>
+
+</body>
+</html>
